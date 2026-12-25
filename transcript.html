@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Дәптер Дүкені — Release Testing</title>
+  <style>
+    :root {
+      --bg: #f7f8fc;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --border: #e5e7eb;
+      --success: #15803d;
+      --success-bg: #dcfce7;
+      --error: #b91c1c;
+      --error-bg: #fee2e2;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .container {
+      width: min(1100px, 92%);
+      margin: 0 auto;
+    }
+
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: rgba(255, 255, 255, 0.96);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(8px);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 0;
+    }
+
+    .logo {
+      font-weight: 800;
+      font-size: 1.15rem;
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .nav a {
+      color: var(--text);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    .nav a:hover { color: var(--primary); }
+
+    .badge {
+      display: inline-block;
+      min-width: 22px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 0.8rem;
+      text-align: center;
+    }
+
+    .hero {
+      padding: 72px 0;
+      background: linear-gradient(135deg, #dbeafe, #eff6ff 55%, #ffffff);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .hero h1 {
+      margin: 0 0 12px;
+      font-size: clamp(2rem, 4vw, 3rem);
+      line-height: 1.15;
+    }
+
+    .hero p {
+      max-width: 620px;
+      margin: 0 0 24px;
+      color: var(--muted);
+      font-size: 1.05rem;
+    }
+
+    .btn {
+      display: inline-block;
+      border: 0;
+      border-radius: 10px;
+      padding: 11px 18px;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    .btn:hover { background: var(--primary-dark); }
+    .btn:active { transform: translateY(1px); }
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .section { padding: 56px 0; }
+    .section.alt { background: #fff; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+
+    .section-head {
+      margin-bottom: 22px;
+    }
+
+    .section-head h2 {
+      margin: 0 0 4px;
+      font-size: 1.7rem;
+    }
+
+    .section-head p {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .filters {
+      display: grid;
+      grid-template-columns: 1fr 220px;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font: inherit;
+      background: #fff;
+      color: var(--text);
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: 2px solid #bfdbfe;
+      border-color: var(--primary);
+    }
+
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 16px;
+    }
+
+    .product-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+    }
+
+    .product-icon {
+      font-size: 2rem;
+      width: 54px;
+      height: 54px;
+      display: grid;
+      place-items: center;
+      border-radius: 14px;
+      background: #eff6ff;
+    }
+
+    .product-card h3 {
+      margin: 0;
+      font-size: 1.02rem;
+    }
+
+    .product-desc {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+      flex: 1;
+    }
+
+    .product-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .tag {
+      font-size: 0.78rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #f3f4f6;
+      color: #374151;
+    }
+
+    .empty {
+      color: var(--muted);
+      background: #fff;
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      text-align: center;
+    }
+
+    .cart-items {
+      display: grid;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .cart-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+
+    .cart-item span {
+      display: block;
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-top: 2px;
+    }
+
+    .cart-item-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      white-space: nowrap;
+    }
+
+    .remove-btn {
+      border: 1px solid #fecaca;
+      background: #fff5f5;
+      color: var(--error);
+      border-radius: 8px;
+      padding: 7px 10px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .cart-summary {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+    }
+
+    .form-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      display: grid;
+      gap: 14px;
+      max-width: 760px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    label {
+      display: grid;
+      gap: 6px;
+      font-weight: 600;
+      font-size: 0.92rem;
+    }
+
+    textarea {
+      min-height: 90px;
+      resize: vertical;
+    }
+
+    .message {
+      min-height: 24px;
+      font-weight: 600;
+      border-radius: 10px;
+      padding: 0;
+    }
+
+    .message.success {
+      color: var(--success);
+      background: var(--success-bg);
+      padding: 12px 14px;
+    }
+
+    .message.error {
+      color: var(--error);
+      background: var(--error-bg);
+      padding: 12px 14px;
+    }
+
+    footer {
+      padding: 26px 0;
+      color: var(--muted);
+      text-align: center;
+      font-size: 0.9rem;
+    }
+
+    @media (max-width: 720px) {
+      .filters,
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+
+      .header-inner {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .cart-item {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .cart-item-right {
+        width: 100%;
+        justify-content: space-between;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="header">
+    <div class="container header-inner">
+      <a href="#home" class="logo">📒 Дәптер Дүкені</a>
+      <nav class="nav">
+        <a href="#home">Басты бет</a>
+        <a href="#catalog">Каталог</a>
+        <a href="#cart">Себет <span id="cartBadge" class="badge">0</span></a>
+        <a href="#register">Тіркелу</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section id="home" class="hero">
+      <div class="container">
+        <h1>Сапалы дәптерлер — оқу мен жұмысқа</h1>
+        <p>Торлы, жолды, нүктелі және скетчбук дәптерлер. Тауарды таңдап, себетке қосыңыз.</p>
+        <a href="#catalog" class="btn">Каталогты ашу</a>
+      </div>
+    </section>
+
+    <section id="catalog" class="section">
+      <div class="container">
+        <div class="section-head">
+          <h2>Дәптерлер каталогы</h2>
+          <p>Іздеу және санат бойынша сүзгілеу</p>
+        </div>
+
+        <div class="filters">
+          <input type="search" id="searchInput" placeholder="Дәптер атауы бойынша іздеу...">
+          <select id="categoryFilter">
+            <option value="all">Барлық санаттар</option>
+            <option value="торлы">Торлы</option>
+            <option value="жолды">Жолды</option>
+            <option value="нүктелі">Нүктелі</option>
+            <option value="скетчбук">Скетчбук</option>
+          </select>
+        </div>
+
+        <div id="productGrid" class="product-grid"></div>
+      </div>
+    </section>
+
+    <section id="cart" class="section alt">
+      <div class="container">
+        <div class="section-head">
+          <h2>Себет</h2>
+          <p>Тауар саны мен жалпы бағасы</p>
+        </div>
+
+        <div id="cartItems" class="cart-items"></div>
+
+        <div class="cart-summary">
+          <div>Тауар саны: <strong id="cartCount">0</strong></div>
+          <div>Жалпы баға: <strong id="cartTotal">0 ₸</strong></div>
+          <button id="checkoutBtn" class="btn" disabled>Тапсырысты рәсімдеу</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="checkout" class="section">
+      <div class="container">
+        <div class="section-head">
+          <h2>Тапсырысты рәсімдеу</h2>
+          <p>Мәліметтерді толтырып, тапсырысты жіберіңіз</p>
+        </div>
+
+        <form id="checkoutForm" class="form-card">
+          <div class="form-row">
+            <label>Аты-жөні
+              <input type="text" id="orderName" required placeholder="Айгүл Сәрсенова">
+            </label>
+            <label>Телефон
+              <input type="tel" id="orderPhone" required placeholder="+7 700 123 45 67">
+            </label>
+          </div>
+
+          <label>Жеткізу мекенжайы
+            <textarea id="orderAddress" required placeholder="Қала, көше, үй"></textarea>
+          </label>
+
+          <button type="submit" class="btn">Тапсырысты жіберу</button>
+          <div id="orderMessage" class="message" role="status"></div>
+        </form>
+      </div>
+    </section>
+
+    <section id="register" class="section alt">
+      <div class="container">
+        <div class="section-head">
+          <h2>Тіркелу</h2>
+          <p>Жаңа тіркелгі жасау</p>
+        </div>
+
+        <form id="registerForm" class="form-card">
+          <div class="form-row">
+            <label>Аты-жөні
+              <input type="text" id="regName" required placeholder="Аты-жөні">
+            </label>
+            <label>Email
+              <input type="email" id="regEmail" required placeholder="email@example.com">
+            </label>
+          </div>
+
+          <label>Құпиясөз
+            <input type="password" id="regPassword" required minlength="6" placeholder="Кемінде 6 таңба">
+          </label>
+
+          <button type="submit" class="btn">Тіркелу</button>
+          <div id="registerMessage" class="message" role="status"></div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">© 2025 Дәптер Дүкені — Release Testing демо сайты</div>
+  </footer>
+
+  <script>
+    const products = [
+      { id: 1, name: "Дәптер 48 парақ, торлы", category: "торлы", price: 350, desc: "Көк мұқаба, 48 парақ" },
+      { id: 2, name: "Дәптер 96 парақ, жолды", category: "жолды", price: 550, desc: "Қалың қағаз, жолды" },
+      { id: 3, name: "Дәптер 64 парақ, нүктелі", category: "нүктелі", price: 480, desc: "Нүктелі тор, Bullet journal" },
+      { id: 4, name: "Скетчбук A5, 120 парақ", category: "скетчбук", price: 1200, desc: "Сурет салуға арналған" },
+      { id: 5, name: "Дәптер 24 парақ, торлы", category: "торлы", price: 180, desc: "Жеңіл дәптер" },
+      { id: 6, name: "Дәптер 80 парақ, жолды", category: "жолды", price: 600, desc: "Қатты мұқаба" }
+    ];
+
+    let cart = [];
+    let registeredUser = null;
+
+    const productGrid = document.getElementById("productGrid");
+    const cartItems = document.getElementById("cartItems");
+    const cartBadge = document.getElementById("cartBadge");
+    const cartCount = document.getElementById("cartCount");
+    const cartTotal = document.getElementById("cartTotal");
+    const checkoutBtn = document.getElementById("checkoutBtn");
+    const searchInput = document.getElementById("searchInput");
+    const categoryFilter = document.getElementById("categoryFilter");
+    const orderMessage = document.getElementById("orderMessage");
+    const registerMessage = document.getElementById("registerMessage");
+
+    function formatPrice(value) {
+      return value.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " ₸";
+    }
+
+    function renderProducts() {
+      const search = searchInput.value.trim().toLowerCase();
+      const category = categoryFilter.value;
+
+      const filtered = products.filter((product) => {
+        const matchesCategory = category === "all" || product.category === category;
+        const matchesSearch =
+          product.name.toLowerCase().includes(search) ||
+          product.desc.toLowerCase().includes(search);
+
+        return matchesCategory && matchesSearch;
+      });
+
+      if (filtered.length === 0) {
+        productGrid.innerHTML = '<p class="empty">Тауар табылмады. Іздеу сөзін немесе сүзгіні өзгертіп көріңіз.</p>';
+        return;
+      }
+
+      productGrid.innerHTML = filtered.map((product) => `
+        <article class="product-card">
+          <div class="product-icon">📓</div>
+          <h3>${product.name}</h3>
+          <p class="product-desc">${product.desc}</p>
+          <div class="product-meta">
+            <span class="tag">${product.category}</span>
+            <strong>${formatPrice(product.price)}</strong>
+          </div>
+          <button class="btn add-btn" data-id="${product.id}">Себетке қосу</button>
+        </article>
+      `).join("");
+    }
+
+    function addToCart(id) {
+      const existing = cart.find((item) => item.id === id);
+
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cart.push({ id, qty: 1 });
+      }
+
+      renderCart();
+    }
+
+    function removeFromCart(id) {
+      cart = cart.filter((item) => item.id !== id);
+      renderCart();
+    }
+
+    function renderCart() {
+      if (cart.length === 0) {
+        cartItems.innerHTML = '<p class="empty">Себет бос. Каталогтан дәптер таңдаңыз.</p>';
+      } else {
+        cartItems.innerHTML = cart.map((item) => {
+          const product = products.find((p) => p.id === item.id);
+          if (!product) return "";
+
+          return `
+            <div class="cart-item">
+              <div>
+                <strong>${product.name}</strong>
+                <span>${formatPrice(product.price)} × ${item.qty}</span>
+              </div>
+              <div class="cart-item-right">
+                <strong>${formatPrice(product.price * item.qty)}</strong>
+                <button class="remove-btn" data-id="${product.id}">Өшіру</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      const totalQty = cart.reduce((sum, item) => sum + item.qty, 0);
+      const totalPrice = cart.reduce((sum, item) => {
+        const product = products.find((p) => p.id === item.id);
+        return sum + (product ? product.price * item.qty : 0);
+      }, 0);
+
+      cartCount.textContent = totalQty;
+      cartTotal.textContent = formatPrice(totalPrice);
+      cartBadge.textContent = totalQty;
+      checkoutBtn.disabled = cart.length === 0;
+    }
+
+    productGrid.addEventListener("click", (event) => {
+      const button = event.target.closest(".add-btn");
+      if (button) {
+        addToCart(Number(button.dataset.id));
+      }
+    });
+
+    cartItems.addEventListener("click", (event) => {
+      const button = event.target.closest(".remove-btn");
+      if (button) {
+        removeFromCart(Number(button.dataset.id));
+      }
+    });
+
+    searchInput.addEventListener("input", renderProducts);
+    categoryFilter.addEventListener("change", renderProducts);
+
+    checkoutBtn.addEventListener("click", () => {
+      if (cart.length === 0) return;
+
+      document.getElementById("checkout").scrollIntoView({ behavior: "smooth" });
+      document.getElementById("orderName").focus();
+    });
+
+    document.getElementById("checkoutForm").addEventListener("submit", (event) => {
+      event.preventDefault();
+
+      if (cart.length === 0) {
+        orderMessage.textContent = "Себет бос. Алдымен каталогтан тауар қосыңыз.";
+        orderMessage.className = "message error";
+        return;
+      }
+
+      const totalPrice = cart.reduce((sum, item) => {
+        const product = products.find((p) => p.id === item.id);
+        return sum + (product ? product.price * item.qty : 0);
+      }, 0);
+
+      const orderNumber = "ORD-" + Date.now().toString().slice(-6);
+      const customerName = document.getElementById("orderName").value.trim();
+
+      orderMessage.textContent =
+        `✅ Рахмет, ${customerName}! Тапсырысыңыз қабылданды. ` +
+        `Тапсырыс нөмірі: ${orderNumber}. Жалпы сома: ${formatPrice(totalPrice)}.`;
+      orderMessage.className = "message success";
+
+      cart = [];
+      renderCart();
+      event.target.reset();
+    });
+
+    document.getElementById("registerForm").addEventListener("submit", (event) => {
+      event.preventDefault();
+
+      const name = document.getElementById("regName").value.trim();
+      const email = document.getElementById("regEmail").value.trim();
+
+      registeredUser = { name, email };
+
+      registerMessage.textContent = `✅ Қош келдіңіз, ${name}! Тіркелу сәтті аяқталды.`;
+      registerMessage.className = "message success";
+
+      const orderName = document.getElementById("orderName");
+      if (!orderName.value.trim()) {
+        orderName.value = name;
+      }
+
+      event.target.reset();
+    });
+
+    renderProducts();
+    renderCart();
+  </script>
+</body>
+</html>
